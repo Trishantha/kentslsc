@@ -19,14 +19,13 @@ import type Stripe from 'stripe';
 import { EventsService } from './events.service.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { CreateEventDto, UpdateEventDto, PurchaseTicketsDto, ValidateTicketDto, GenerateTicketsDto, ConfirmCheckoutDto, IssueTicketsDto, UpdateEventPostersDto, UpdateEventTicketDesignDto, RecordExternalTicketClickDto, UpdateTicketStatusDto } from './dto/index.js';
-import { Roles } from '../common/decorators/roles.decorator.js';
 import { RequirePermission } from '../common/decorators/require-permission.decorator.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import { PublicCache } from '../common/decorators/public-cache.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { OptionalAuth } from '../common/decorators/optional-auth.decorator.js';
 import { OptionalAuthRoute } from '../common/decorators/optional-auth-route.decorator.js';
-import { Permission, UserRole, type TokenPayload } from '@kentslsc/shared';
+import { Permission, type TokenPayload } from '@kentslsc/shared';
 
 @ApiTags('Events')
 @Controller('events')
@@ -54,14 +53,14 @@ export class EventsController {
   }
 
   @Get('admin')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_EVENTS)
   @ApiBearerAuth()
   listAdmin(@Query('page') page: string, @Query('limit') limit: string) {
     return this.eventsService.listAll(Number(page) || 1, Number(limit) || 20);
   }
 
   @Get('admin/:id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_EVENTS)
   @ApiBearerAuth()
   findOneAdmin(@Param('id') id: string) {
     return this.eventsService.findByIdWithTicketCountAdmin(id);
@@ -74,42 +73,42 @@ export class EventsController {
   }
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_EVENTS)
   @ApiBearerAuth()
   create(@Body() dto: CreateEventDto) {
     return this.eventsService.create(dto);
   }
 
   @Put(':id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_EVENTS)
   @ApiBearerAuth()
   update(@Param('id') id: string, @Body() dto: UpdateEventDto) {
     return this.eventsService.update(id, dto);
   }
 
   @Patch(':id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_EVENTS)
   @ApiBearerAuth()
   patch(@Param('id') id: string, @Body() dto: UpdateEventDto) {
     return this.eventsService.update(id, dto);
   }
 
   @Put(':id/posters')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_EVENTS)
   @ApiBearerAuth()
   updatePosters(@Param('id') id: string, @Body() dto: UpdateEventPostersDto) {
     return this.eventsService.updatePosterImages(id, dto);
   }
 
   @Put(':id/ticket-design')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_EVENTS)
   @ApiBearerAuth()
   updateTicketDesign(@Param('id') id: string, @Body() dto: UpdateEventTicketDesignDto) {
     return this.eventsService.updateTicketDesign(id, dto);
   }
 
   @Delete(':id')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_EVENTS)
   @ApiBearerAuth()
   remove(@Param('id') id: string) {
     return this.eventsService.remove(id);
@@ -257,14 +256,14 @@ export class TicketsController {
   }
 
   @Get('validate/:qrCodeValue')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_TICKETS)
   @ApiBearerAuth()
   validatePreview(@Param('qrCodeValue') qrCodeValue: string) {
     return this.eventsService.previewTicket(qrCodeValue);
   }
 
   @Post('validate')
-  @Roles(UserRole.ADMIN)
+  @RequirePermission(Permission.MANAGE_TICKETS)
   @ApiBearerAuth()
   validate(@Body() dto: ValidateTicketDto) {
     return this.eventsService.validateTicket(dto.qrCodeValue);
